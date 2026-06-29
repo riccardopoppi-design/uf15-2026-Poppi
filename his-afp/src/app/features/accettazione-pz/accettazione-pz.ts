@@ -1,89 +1,39 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { GestioneRisorse } from '../../core/Risorse/gestione-risorse';
-import { InputText } from 'primeng/inputtext';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Button } from 'primeng/button';
-import { Message } from 'primeng/message';
-import { DatePicker } from 'primeng/datepicker';
-import { SelectModule } from 'primeng/select';
-import { Textarea } from 'primeng/textarea';
-import { Fieldset } from 'primeng/fieldset';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { AnagraficaPaziente, AccettazionePayload } from '../../core/Pazienti/Pazienti.model';
 import { PatientManager } from '../../core/Pazienti/patient-manager';
-import { PatientAdmission } from '../../core/Pazienti/Pazienti.model';
+import { PzSearch } from './pz-search';
+import { PzForm } from './pz-form';
 
 @Component({
   selector: 'his-accettazione-pz',
-  imports: [
-    InputText,
-    ReactiveFormsModule,
-    Button,
-    Message,
-    DatePicker,
-    SelectModule,
-    Textarea,
-    Fieldset,
-  ],
+  standalone: true,
+  imports: [PzSearch, PzForm],
   templateUrl: './accettazione-pz.html',
-  styleUrl: './accettazione-pz.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AccettazionePz {
-  gestioneRisorse = inject(GestioneRisorse);
-  patientManager = inject(PatientManager);
+  readonly #patientManager = inject(PatientManager);
 
-  readonly maxDate = new Date();
-  readonly sexOption = [
-    {
-      code: 'M',
-      desc: 'Maschio',
-    },
-    {
-      code: 'F',
-      desc: 'Femmina',
-    },
-  ];
+  protected readonly workflowState = signal<'SEARCH' | 'FORM'>('SEARCH');
+  protected readonly activePatient = signal<AnagraficaPaziente | null>(null);
 
-  readonly #fb = inject(FormBuilder);
-  paziente = this.#fb.group({
-    anagrafica: this.#fb.group({
-      nome: ['', [Validators.required]],
-      cognome: ['', [Validators.required]],
-      dataNascita: ['', [Validators.required]],
-      codiceFiscale: [
-        '',
-        [Validators.required, Validators.pattern('[A-Z]{6}\\d{2}[A-Z]\\d{2}[A-Z]\\d{3}[A-Z]')],
-        // {pattern: {requiredPattern: '^[a-zA-Z ]*$', actualValue: '1'}}
-      ],
-      sesso: ['', [Validators.required]],
-    }),
-    sanitaria: this.#fb.group({
-      patologia: ['', [Validators.required]],
-      codiceColore: ['', [Validators.required]],
-      modArrivo: ['', [Validators.required]],
-      noteTriage: ['', [Validators.required, Validators.maxLength(500)]],
-    }),
-  });
-
-  checkFormControl(control: string) {
-    const fc = this.paziente.get(control);
-    // nome.invalid && (nome.touched || nome.dirty)
-    return fc?.invalid && (fc.touched || fc.dirty);
+  protected onPatientFound(pz: AnagraficaPaziente): void {
+    this.activePatient.set(pz);
+    this.workflowState.set('FORM');
   }
-  checkFormControlError(control: string, err: string) {
-    const fc = this.paziente.get(control);
 
-    if (fc && fc.hasError(err)) {
-      return fc.getError(err);
-    } else {
-      return null;
-    }
+  protected onNewPatientRequested(): void {
+    this.activePatient.set(null);
+    this.workflowState.set('FORM');
   }
-  onSubmit() {
-    if (this.paziente.valid) {
-      console.log(this.paziente.value);
-      this.patientManager.admitPatient(this.paziente.value as PatientAdmission);
-    } else {
-      this.paziente.markAllAsTouched();
-    }
+
+  protected onAdmissionSubmitted(payload: AccettazionePayload): void {
+    this.#patientManager.admitPatient(payload);
+    this.resetWorkflow();
+  }
+
+  protected resetWorkflow(): void {
+    this.activePatient.set(null);
+    this.workflowState.set('SEARCH');
   }
 }

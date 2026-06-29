@@ -1,0 +1,103 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="card p-6 shadow-md bg-base-100 rounded-lg flex flex-col gap-6">
+  
+  <div class="flex justify-between items-center border-b pb-4">
+    <h3 class="text-xl font-bold text-primary">
+      @if (prefillPatient()) {
+        Fase 2: Registrazione Accettazione (Paziente Selezionato)
+      } @else {
+        Fase 2: Registrazione Accettazione (Nuovo Paziente)
+      }
+    </h3>
+    <button type="button" pButton label="Annulla e Torna alla Ricerca" icon="pi pi-arrow-left" class="p-button-text p-button-secondary" (click)="cancelForm.emit()"></button>
+  </div>
+
+  <div formGroupName="anagrafica" class="flex flex-col gap-4">
+    <h4 class="text-lg font-semibold text-secondary border-b pb-1">Dati Anagrafici</h4>
+    
+    <div class="flex flex-wrap gap-4">
+      <div class="flex flex-col gap-1 w-64">
+        <label class="text-sm font-semibold">Nome:</label>
+        <input pInputText formControlName="nome" placeholder="Inserisci il nome" />
+        @if (form.get('anagrafica.nome')?.touched && form.get('anagrafica.nome')?.invalid) {
+          <small class="text-red-500">Il nome è obbligatorio.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 w-64">
+        <label class="text-sm font-semibold">Cognome:</label>
+        <input pInputText formControlName="cognome" placeholder="Inserisci il cognome" />
+        @if (form.get('anagrafica.cognome')?.touched && form.get('anagrafica.cognome')?.invalid) {
+          <small class="text-red-500">Il cognome è obbligatorio.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 w-72">
+        <label class="text-sm font-semibold">Codice Fiscale:</label>
+        <input pInputText formControlName="codiceFiscale" placeholder="RSSMRA80A01L736U" class="uppercase" />
+        @if (form.get('anagrafica.codiceFiscale')?.touched && form.get('anagrafica.codiceFiscale')?.invalid) {
+          <small class="text-red-500">Codice Fiscale non valido o mancante (Richiesti 16 caratteri).</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 w-48">
+        <label class="text-sm font-semibold">Data di Nascita:</label>
+        <input pInputText type="date" formControlName="dataNascita" />
+        @if (form.get('anagrafica.dataNascita')?.touched && form.get('anagrafica.dataNascita')?.invalid) {
+          <small class="text-red-500">La data di nascita è obbligatoria.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 w-32">
+        <label class="text-sm font-semibold">Sesso:</label>
+        <select formControlName="sesso" class="p-inputtext p-component rounded border p-2 bg-white">
+          <option value="M">M</option>
+          <option value="F">F</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div formGroupName="sanitaria" class="flex flex-col gap-4 mt-2">
+    <h4 class="text-lg font-semibold text-secondary border-b pb-1">Informazioni di Triage / Sanitarie</h4>
+    
+    <div class="flex flex-wrap gap-4">
+      <div class="flex flex-col gap-1 w-64">
+        <label class="text-sm font-semibold">Codice Patologia:</label>
+        <input pInputText formControlName="patologia" placeholder="Es: TRAU-01" class="uppercase" />
+        @if (form.get('sanitaria.patologia')?.touched && form.get('sanitaria.patologia')?.invalid) {
+          <small class="text-red-500">La patologia è obbligatoria.</small>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1 w-48">
+        <label class="text-sm font-semibold">Codice Colore Triage:</label>
+        <select formControlName="codiceColore" class="p-inputtext p-component rounded border p-2 bg-white font-bold">
+          <option value="ROSSO">ROSSO (Emergenza)</option>
+          <option value="GIALLO">GIALLO (Ugenza)</option>
+          <option value="VERDE">VERDE (Urgenza Minore)</option>
+          <option value="BIANCO">BIANCO (Non Urgente)</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1 w-56">
+        <label class="text-sm font-semibold">Modalità di Arrivo:</label>
+        <select formControlName="modArrivo" class="p-inputtext p-component rounded border p-2 bg-white">
+          <option value="AMB">Ambulanza</option>
+          <option value="AUT">Autonomo</option>
+          <option value="PS">Forze dell'Ordine</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1 w-full mt-2">
+      <label class="text-sm font-semibold">Note di Triage / Sintomi descritti:</label>
+      <input pInputText formControlName="noteTriage" placeholder="Inserisci note o dettagli sul quadro clinico iniziale del paziente..." class="w-full" />
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-3 border-t pt-4 mt-4">
+    <button type="button" pButton label="Annulla" class="p-button-outlined p-button-secondary" (click)="cancelForm.emit()"></button>
+    <button type="submit" pButton label="Salva e Completa Accettazione" icon="pi pi-save" class="p-button-success"></button>
+  </div>
+
+</form>
