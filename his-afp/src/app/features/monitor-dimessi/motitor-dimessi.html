@@ -1,0 +1,86 @@
+<div class="p-6 flex flex-col gap-6">
+  
+  <div class="flex justify-between items-center bg-white p-4 shadow rounded-lg border-l-4 border-amber-500">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+        <i class="pi pi-history text-amber-500 text-2xl"></i>
+        Monitor Pazienti Dimessi (Ultime 24 Ore)
+      </h2>
+      <p class="text-sm text-gray-500">
+        Visualizzazione del turnover dei posti letto. Mostra i pazienti con stato <span class="font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded text-xs">DIM</span> dimessi nelle ultime 24 ore.
+      </p>
+    </div>
+    <button pButton label="Aggiorna Dati" icon="pi pi-refresh" class="p-button-secondary" [loading]="loading()" (click)="caricaDati()"></button>
+  </div>
+
+  <div class="flex justify-between items-center bg-gray-50 p-4 rounded-lg border">
+    <div class="p-input-icon-left w-80">
+      <i class="pi pi-search"></i>
+      <input pInputText type="text" placeholder="Cerca per nome, cognome o braccialetto..." class="w-full" (input)="aggiornaFiltro($event)" />
+    </div>
+    <div class="text-sm font-medium text-gray-600">
+      Dimessi rilevati nelle 24h: 
+      <span class="bg-blue-600 text-white font-bold text-sm px-2.5 py-1 rounded-full ml-1">
+        {{ pazientiFiltrati().length }}
+      </span>
+    </div>
+  </div>
+
+  <div class="card shadow rounded-lg overflow-hidden bg-white">
+    <p-table [value]="pazientiFiltrati()" [loading]="loading()" class="w-full">
+      
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="bg-gray-100 text-gray-700 font-bold w-44">Braccialetto</th>
+          <th class="bg-gray-100 text-gray-700 font-bold">Cognome</th>
+          <th class="bg-gray-100 text-gray-700 font-bold">Nome</th>
+          <th class="bg-gray-100 text-gray-700 font-bold w-64 cursor-pointer select-none hover:bg-gray-200" (click)="cambiaOrdinamento('dataOraIngresso')">
+            Orario Ingresso
+            <i class="pi ml-2 text-blue-600" 
+               [class.pi-sort-alt]="sortField() !== 'dataOraIngresso'"
+               [class.pi-sort-amount-up]="sortField() === 'dataOraIngresso' && sortOrder() === 1"
+               [class.pi-sort-amount-down]="sortField() === 'dataOraIngresso' && sortOrder() === -1">
+            </i>
+          </th>
+          <th class="bg-gray-100 text-gray-700 font-bold w-64 cursor-pointer select-none hover:bg-gray-200" (click)="cambiaOrdinamento('dataOraDimissione')">
+            Orario Dimissione
+            <i class="pi ml-2 text-blue-600" 
+               [class.pi-sort-alt]="sortField() !== 'dataOraDimissione'"
+               [class.pi-sort-amount-up]="sortField() === 'dataOraDimissione' && sortOrder() === 1"
+               [class.pi-sort-amount-down]="sortField() === 'dataOraDimissione' && sortOrder() === -1">
+            </i>
+          </th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-pz>
+        <tr class="border-b hover:bg-slate-50">
+          <td>
+            <span class="font-mono bg-slate-100 text-slate-800 border px-2 py-1 rounded font-bold text-sm">
+              {{ pz.braccialetto }}
+            </span>
+          </td>
+          <td class="font-semibold text-gray-800">{{ pz.cognome }}</td>
+          <td class="text-gray-700">{{ pz.nome }}</td>
+          <td class="font-mono text-sm text-gray-600">
+            {{ pz.dataOraIngresso | date: 'dd/MM/yyyy HH:mm:ss' }}
+          </td>
+          <td class="font-mono text-sm text-gray-900 bg-amber-50/50">
+            <i class="pi pi-clock text-amber-600 mr-1.5"></i>
+            {{ pz.dataOraDimissione | date: 'dd/MM/yyyy HH:mm:ss' }}
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5" class="text-center p-8 text-gray-500">
+            Nessun paziente risulta dimesso dal Pronto Soccorso nelle ultime 24 ore.
+          </td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </div>
+
+</div>

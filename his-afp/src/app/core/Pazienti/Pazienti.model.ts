@@ -1,13 +1,12 @@
-// --- MODELLI ORIGINARI PRESERVATI (Per non rompere il cruscotto principale) ---
 export interface Paziente {
-  id: string; 
-  nome: string; 
+  id: string;
+  nome: string;
   cognome: string;
-  braccialetto: string; 
-  eta: number; 
-  codiceColore: string; 
+  braccialetto: string;
+  eta: number;
+  codiceColore: string;
   note: string;
-  patologia: string; 
+  patologia: string;
 }
 
 export interface PazienteDTO {
@@ -61,28 +60,32 @@ export interface PatientAdmissionRes {
   braccialetto: string;
 }
 
-// --- NUOVI MODELLI RIGIDI PER TASK 2 (100% TYPE-SAFE, ZERO ANY) ---
-
-export interface BackendPatientRow {
-  id: number;
-  codice_fiscale: string;
-  nome: string;
-  cognome: string;
-  data_nascita: string;
-  sex: string;
-  indirizzo_via?: string;
-  indirizzo_civico?: string;
-  comune?: string;
-  provincia?: string;
-}
+// ==========================================
+// --- MODELLI PER TASK 1 e 2 (RICERCA E FLUSSO) ---
+// ==========================================
 
 export interface AnagraficaPaziente {
-  id: number;
-  codiceFiscale: string;
   nome: string;
   cognome: string;
+  codiceFiscale: string;
   dataNascita: string;
   sesso: string;
+}
+
+export interface AccettazionePayload {
+  anagrafica: AnagraficaPaziente;
+  sanitaria: {
+    patologia: string;
+    codiceColore: string;
+    modArrivo: string;
+    noteTriage: string;
+  };
+  residenza: {
+    via: string;
+    civico: string;
+    comune: string;
+    provincia: string;
+  };
 }
 
 export interface PatientSearchDTO {
@@ -92,4 +95,29 @@ export interface PatientSearchDTO {
   dataNascita?: string;
 }
 
-export interface AccettazionePayload extends PatientAdmission {}
+export interface BackendPatientRow {
+  id: number;
+  nome: string;
+  cognome: string;
+  codice_fiscale: string;
+  data_nascita: string;
+  sesso: string;
+}
+
+// ==========================================
+// --- NUOVI MODELLI PER TASK 3 (DIMESSI 24H) ---
+// ==========================================
+
+export interface PazienteDimesso {
+  braccialetto: string;
+  nome: string;
+  cognome: string;
+  dataOraIngresso: string;
+  dataOraDimissione: string;
+}
+
+export interface MonitorDimessiResponse {
+  status: string;
+  results: number;
+  data: PazienteDimesso[];
+}
